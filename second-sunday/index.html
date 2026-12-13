@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Second Sunday at Grammie's: a storybook for the family, Christmas 2026.">
+<meta property="og:title" content="Second Sunday at Grammie's">
+<meta property="og:image" content="cover.jpg">
+<title>Second Sunday at Grammie's</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..900,100;1,9..144,400..700,100&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: a picture book on a gingham tablecloth. One page at a time up top, the family's memory wall below. */
+:root {
+  --cloth: #fbeef1;        /* pink gingham base */
+  --cloth-line: rgba(232, 128, 160, .14);
+  --paper: #fffaf6;        /* page / card paper */
+  --ink: #23305e;          /* the book's navy text */
+  --ink-soft: #5b6385;
+  --berry: #8c2440;        /* title red from the cover */
+  --blossom: #e97fa2;      /* cherry blossom pink */
+  --leaf: #4f7a3a;
+  --rule: #efd3dc;
+  --shadow: 0 1px 2px rgba(80, 20, 40, .08), 0 10px 30px rgba(80, 20, 40, .12);
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cloth: #241823; --cloth-line: rgba(233, 127, 162, .07); --paper: #2f2230;
+    --ink: #f6e9ee; --ink-soft: #c7b3bf; --berry: #f39ab6; --blossom: #f39ab6;
+    --leaf: #9cc786; --rule: #4a3647; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --cloth: #241823; --cloth-line: rgba(233, 127, 162, .07); --paper: #2f2230;
+  --ink: #f6e9ee; --ink-soft: #c7b3bf; --berry: #f39ab6; --blossom: #f39ab6;
+  --leaf: #9cc786; --rule: #4a3647; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background-color: var(--cloth);
+  background-image:
+    linear-gradient(90deg, var(--cloth-line) 50%, transparent 50%),
+    linear-gradient(var(--cloth-line) 50%, transparent 50%);
+  background-size: 44px 44px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Header ---------- */
+header.top { padding-block: 28px 14px; text-align: center; }
+.eyebrow { font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--leaf); }
+h1 {
+  font-family: var(--display); font-variation-settings: "SOFT" 100, "opsz" 120;
+  font-weight: 850; color: var(--berry); line-height: 1.02;
+  font-size: clamp(34px, 7vw, 64px); margin: 6px 0 4px; text-wrap: balance;
+}
+.sub { font-family: var(--display); font-style: italic; font-size: clamp(17px, 2.4vw, 21px); color: var(--ink-soft); margin: 0; }
+.sub .heart { color: var(--blossom); font-style: normal; }
+
+/* ---------- Book ---------- */
+.book { padding-block: 10px 8px; }
+.stage { position: relative; }
+.pages {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; border-radius: 14px; box-shadow: var(--shadow);
+  background: var(--paper); outline: none;
+}
+.pages::-webkit-scrollbar { display: none; }
+.pages:focus-visible { box-shadow: 0 0 0 3px var(--blossom), var(--shadow); }
+.page {
+  flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always;
+  display: grid; place-items: center; aspect-ratio: 1100 / 850; max-width: 100%;
+  background: var(--paper);
+}
+.art { position: relative; width: 100%; max-height: 100%; }
+.art img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.page.wide .art { width: 100%; }
+
+/* patched speech bubbles on the stitched spread */
+.bubble {
+  position: absolute; transform: translateX(-50%);
+  background: #fdf5e6; color: #1d2a63; border-radius: 999px;
+  font-family: var(--display); font-weight: 600; text-align: center;
+  font-size: clamp(7px, 1.55vw, 17px); line-height: 1.15; padding: .45em 1.6em;
+  box-shadow: 0 0 12px 6px #fdf5e6; white-space: nowrap;
+}
+
+/* hotspots */
+.spot {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff;
+  background: #e2557f; color: #fff; cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3); padding: 0;
+}
+.spot svg { width: 16px; height: 16px; }
+.spot::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid #fff; animation: ping 2.4s ease-out infinite; pointer-events: none;
+}
+@keyframes ping { 0% { transform: scale(1); opacity: .8 } 80%,100% { transform: scale(1.9); opacity: 0 } }
+.spot:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.spots-off .spot { display: none; }
+.note {
+  position: absolute; z-index: 3; width: min(260px, 80%);
+  background: var(--paper); color: var(--ink); border-radius: 12px; box-shadow: var(--shadow);
+  padding: 12px 14px 12px; font-size: 14.5px; line-height: 1.45; border: 1px solid var(--rule);
+}
+.note b { display: block; font-family: var(--display); color: var(--berry); font-size: 16px; margin-bottom: 2px; }
+.note button { position: absolute; top: 4px; right: 6px; border: 0; background: none; color: var(--ink-soft); font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; }
+
+/* arrows */
+.nav {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+  width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--paper) 88%, transparent); color: var(--berry);
+  box-shadow: var(--shadow); display: grid; place-items: center;
+}
+.nav svg { width: 22px; height: 22px; }
+.nav.prev { left: 10px; } .nav.next { right: 10px; }
+.nav:disabled { opacity: 0; pointer-events: none; }
+.nav:focus-visible, .tool:focus-visible, .btn:focus-visible, .chip:focus-visible { outline: 3px solid var(--blossom); outline-offset: 2px; }
+
+/* toolbar */
+.bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; padding-block: 12px 4px; }
+.count { font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 9ch; }
+.scrub { flex: 1 1 200px; min-width: 0; accent-color: var(--berry); }
+.tools { display: flex; gap: 8px; }
+.tool {
+  font: 700 13px var(--body); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 7px 13px; cursor: pointer;
+}
+.tool[aria-pressed="true"] { background: var(--berry); color: var(--paper); border-color: var(--berry); }
+.hint { font-size: 13.5px; color: var(--ink-soft); text-align: center; margin: 4px 0 0; }
+
+.tool.primary { background: var(--berry); color: var(--paper); border-color: var(--berry); }
+.hint .phone { display: none; }
+
+/* page settles in as it lands; hearts pop in after */
+.page.arrive img { animation: settle .6s cubic-bezier(.2,.7,.3,1); }
+.page.arrive .spot { animation: pop .45s .35s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes settle { from { transform: scale(1.018); filter: saturate(.8) brightness(1.04); } to { transform: none; filter: none; } }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(0); } to { transform: translate(-50%, -50%) scale(1); } }
+
+/* reading mode: the book fills the screen (works on phones without the fullscreen API) */
+.close-read, .read-count { display: none; }
+.stage.reading {
+  position: fixed; inset: 0; z-index: 50; background: #140d14;
+  display: grid; place-items: center; margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.stage.reading .pages {
+  width: min(100vw, calc((100vh - 64px) * 1.2943));
+  width: min(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px), calc((100dvh - 64px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 1.2943));
+  border-radius: 0; box-shadow: none;
+}
+.stage.reading .nav { background: rgba(20, 13, 20, .55); color: #fff; box-shadow: none; }
+.stage.reading .close-read {
+  display: block; position: absolute; z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px);
+  font: 800 14px var(--body); color: #fff; background: rgba(255,255,255,.14); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer;
+}
+.stage.reading .read-count {
+  display: block; position: absolute; z-index: 3;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); left: 50%; transform: translateX(-50%);
+  font: 700 13px var(--body); color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; pointer-events: none;
+}
+
+/* ---------- Memory wall ---------- */
+.wall { padding-block: 44px 56px; }
+.wall-head { text-align: center; max-width: 620px; margin: 0 auto 22px; }
+h2 { font-family: var(--display); font-variation-settings: "SOFT" 100; font-weight: 800; color: var(--berry); font-size: clamp(28px, 4.4vw, 40px); margin: 4px 0 6px; text-wrap: balance; line-height: 1.1; }
+.wall-head p { margin: 0; color: var(--ink-soft); }
+
+.compose {
+  background: var(--paper); border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--rule);
+  padding: 18px; max-width: 640px; margin: 0 auto 30px; display: grid; gap: 12px;
+}
+.compose label { font-weight: 800; font-size: 13px; letter-spacing: .04em; color: var(--ink-soft); display: block; margin-bottom: 4px; }
+.compose input, .compose textarea {
+  width: 100%; font: 16px/1.5 var(--body); color: var(--ink); background: var(--cloth);
+  border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px;
+}
+.compose textarea { min-height: 96px; resize: vertical; font-family: var(--display); font-size: 17px; }
+.compose input:focus, .compose textarea:focus { outline: 2px solid var(--blossom); outline-offset: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 600 13px var(--body); background: none; color: var(--ink-soft); border: 1px dashed var(--rule); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.chip:hover { color: var(--berry); border-color: var(--blossom); }
+.row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.status { font-size: 14px; color: var(--ink-soft); min-height: 1.4em; }
+.btn { font: 800 15px var(--body); background: var(--berry); color: var(--paper); border: 0; border-radius: 999px; padding: 11px 22px; cursor: pointer; }
+.btn:disabled { opacity: .5; cursor: default; }
+.locked { max-width: 640px; margin: 0 auto 30px; text-align: center; background: var(--paper); border: 1px dashed var(--rule); border-radius: 16px; padding: 18px; color: var(--ink-soft); }
+
+.cards { columns: 3 260px; column-gap: 18px; }
+.card {
+  break-inside: avoid; margin: 0 0 18px; background: var(--paper); border-radius: 4px 4px 4px 4px;
+  padding: 18px 18px 14px; box-shadow: var(--shadow); position: relative; border-top: 6px solid var(--blossom);
+}
+.card:nth-child(3n+2) { border-top-color: var(--leaf); }
+.card:nth-child(3n) { border-top-color: var(--berry); }
+.card p { font-family: var(--display); font-size: 18px; line-height: 1.45; margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card .by { font-weight: 800; font-size: 13.5px; color: var(--berry); }
+.card .when { font-size: 12.5px; color: var(--ink-soft); }
+.card .del { position: absolute; top: 8px; right: 8px; border: 0; background: none; color: var(--ink-soft); cursor: pointer; font: 700 12px var(--body); padding: 4px 6px; border-radius: 6px; }
+.card .del:hover { color: var(--berry); background: var(--cloth); }
+.empty { text-align: center; color: var(--ink-soft); font-family: var(--display); font-style: italic; font-size: 18px; padding: 10px 0 0; }
+
+footer { text-align: center; padding-block: 0 40px; color: var(--ink-soft); font-size: 13.5px; }
+footer .verse { font-family: var(--display); font-style: italic; font-size: 16px; color: var(--ink); }
+
+@media (max-width: 640px) {
+  header.top { padding-block: 18px 8px; }
+  .eyebrow { font-size: 11px; }
+  /* the book runs edge to edge on a phone */
+  .book .stage:not(.reading) {
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  }
+  .book .stage:not(.reading) .pages { border-radius: 0; box-shadow: none; }
+  .stage:not(.reading) .nav { display: none; }
+  .nav { width: 38px; height: 38px; } .nav.prev { left: 6px; } .nav.next { right: 6px; }
+  .bar { gap: 10px; }
+  .scrub { order: 3; flex-basis: 100%; }
+  .count { min-width: 0; }
+  .tool { padding: 8px 12px; }
+  .hint .desk { display: none; } .hint .phone { display: inline; }
+  .spot { width: 28px; height: 28px; } .spot svg { width: 13px; height: 13px; }
+  .note { width: min(220px, 72%); font-size: 13.5px; padding: 10px 12px; }
+  .wall { padding-block: 32px 44px; }
+  .compose { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot::after, .page.arrive img, .page.arrive .spot { animation: none; }
+  .pages { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="eyebrow">A storybook for the family · Christmas 2026</div>
+  <h1>Second Sunday at Grammie's</h1>
+  <p class="sub">The Little House with a Big Heart <span class="heart">♡</span> <span style="white-space: nowrap">Love, Haley</span></p>
+</header>
+
+<main>
+  <section class="book wrap" aria-label="Storybook">
+    <div class="stage" id="stage">
+      <button class="nav prev" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pages" id="pages" tabindex="0" aria-roledescription="carousel" aria-label="Book pages"></div>
+      <button class="nav next" id="next" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="close-read" id="closeRead">Close</button>
+      <div class="read-count" id="readCount"></div>
+    </div>
+    <div class="bar">
+      <span class="count" id="count" aria-live="polite">Cover</span>
+      <input class="scrub" id="scrub" type="range" min="1" value="1" aria-label="Jump to page">
+      <div class="tools">
+        <button class="tool" id="spotsBtn" aria-pressed="true">Hidden details</button>
+        <button class="tool" id="soundBtn" aria-pressed="true">Sound on</button>
+        <button class="tool primary" id="fsBtn">Read full screen</button>
+      </div>
+    </div>
+    <p class="hint"><span class="desk">Swipe or use the arrow keys to turn pages. Tap the pink hearts to find hidden details.</span><span class="phone">Swipe to turn pages and tap the pink hearts. For the biggest pages, tap Read full screen and turn your phone sideways.</span></p>
+  </section>
+
+  <section class="wall wrap" id="memories" aria-labelledby="wallTitle">
+    <div class="wall-head">
+      <div class="eyebrow">Pull up a chair</div>
+      <h2 id="wallTitle">Your Second Sunday memories</h2>
+      <p>Grammie saved a seat for every one of us. Leave a memory, a favorite dish, or a few words for her, and the whole family can read it here.</p>
+    </div>
+
+    <form class="compose" id="compose" hidden>
+      <div>
+        <label for="memName">Your name</label>
+        <input id="memName" maxlength="60" autocomplete="name" placeholder="e.g. Cousin Sam">
+      </div>
+      <div>
+        <label for="memText">Your memory</label>
+        <textarea id="memText" maxlength="1200" placeholder="The time we…"></textarea>
+      </div>
+      <div class="chips" aria-label="Ideas to get started">
+        <button type="button" class="chip">My favorite dish at Grammie's was…</button>
+        <button type="button" class="chip">I'll never forget the Sunday when…</button>
+        <button type="button" class="chip">Grammie taught me…</button>
+        <button type="button" class="chip">Grammie, thank you for…</button>
+      </div>
+      <div class="row">
+        <span class="status" id="status" role="status"></span>
+        <button class="btn" id="postBtn" type="submit">Add my memory</button>
+      </div>
+    </form>
+    <div class="locked" id="locked">Loading the memory wall…</div>
+
+    <div class="cards" id="cards"></div>
+    <p class="empty" id="empty" hidden>No memories yet. Yours could be the first one on the wall.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="verse">“This is the day the Lord has made; rejoice and be glad in it.” Psalms 118:24</p>
+</footer>
+
+<script>
+/* ---------- Book data ----------
+   Each page is an image. "spots" are tap-to-discover hearts:
+   x / y are percentages across and down the picture. Edit titles and notes freely. */
+const BOOK = [];
+for (let n = 1; n <= 34; n++) BOOK.push({ n, src: `pages/${String(n).padStart(2, "0")}.jpg`, spots: [] });
+const at = n => BOOK.find(p => p.n === n);
+at(1).spots = [
+  { x: 48.4, y: 52, title: "Welcome!", note: "Even the front of the house says welcome." },
+  { x: 77.3, y: 58.3, title: "The Dala horse", note: "A red Dala horse, the little painted wooden horse from Sweden, keeps watch by the door." },
+];
+at(2).spots = [
+  { x: 47, y: 73, title: "51% Swedish", note: "And proud of every last percent." },
+];
+at(8).spots = [
+  { x: 85.8, y: 56.3, title: "Arizona Drive", note: "The twisty way is the best way to Grammie's." },
+];
+at(12).spots = [
+  { x: 29.3, y: 36, title: "The driveway hoop", note: "Where we skated, shot hoops and had room to play." },
+];
+at(13).spots = [
+  { x: 28, y: 25, title: "The crabapple tree", note: "The top of the world, as far as any cousin was concerned." },
+];
+at(16).spots = [
+  { x: 89, y: 23, title: "The Jess-Mal Hotel", note: "Run by Jessah and Mallory. Five-star service, nothing to pay." },
+];
+at(26).spots = [
+  { x: 78.5, y: 38, title: "Still there", note: "The same Dala horse, still keeping watch by the door." },
+];
+at(28).spots = [
+  { x: 63, y: 47, title: "The pie", note: "A pretty table and a pie: a reason to keep coming by." },
+];
+
+const heartSVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C1 8.7 3 5 6.6 5c2.1 0 3.4 1.2 4.1 2.3h2.6C14 6.2 15.3 5 17.4 5 21 5 23 8.7 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg>';
+
+const pagesEl = document.getElementById("pages");
+const total = BOOK.length;
+BOOK.forEach((p, i) => {
+  const page = document.createElement("div");
+  page.className = "page" + (p.wide ? " wide" : "");
+  page.setAttribute("role", "group");
+  page.setAttribute("aria-roledescription", "page");
+  page.setAttribute("aria-label", i === 0 ? "Cover" : `Page ${p.n}`);
+  const art = document.createElement("div");
+  art.className = "art";
+  const img = document.createElement("img");
+  img.src = p.src; img.alt = page.getAttribute("aria-label"); img.draggable = false;
+  img.loading = i < 2 ? "eager" : "lazy"; img.decoding = "async";
+  art.appendChild(img);
+  (p.bubbles || []).forEach(b => {
+    const d = document.createElement("div");
+    d.className = "bubble"; d.style.left = b.x + "%"; d.style.top = b.y + "%";
+    b.lines.forEach((l, k) => { if (k) d.appendChild(document.createElement("br")); d.appendChild(document.createTextNode(l)); });
+    art.appendChild(d);
+  });
+  p.spots.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "spot"; b.innerHTML = heartSVG;
+    b.style.left = s.x + "%"; b.style.top = s.y + "%";
+    b.setAttribute("aria-label", "Hidden detail: " + s.title);
+    b.addEventListener("click", e => { e.stopPropagation(); openNote(art, s, b); });
+    art.appendChild(b);
+  });
+  page.appendChild(art);
+  pagesEl.appendChild(page);
+});
+
+/* notes */
+let openEl = null;
+function closeNote() { if (openEl) { openEl.remove(); openEl = null; } }
+function openNote(art, s, btn) {
+  closeNote();
+  const n = document.createElement("div");
+  n.className = "note"; n.setAttribute("role", "dialog"); n.setAttribute("aria-label", s.title);
+  const t = document.createElement("b"); t.textContent = s.title;
+  const p = document.createElement("div"); p.textContent = s.note;
+  const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Close");
+  x.addEventListener("click", e => { e.stopPropagation(); closeNote(); btn.focus(); });
+  n.append(x, t, p);
+  // place it beside the heart, kept inside the picture
+  n.style.left = s.x > 55 ? "auto" : `calc(${s.x}% + 22px)`;
+  n.style.right = s.x > 55 ? `calc(${100 - s.x}% + 22px)` : "auto";
+  if (s.y > 60) n.style.bottom = `calc(${100 - s.y}% - 10px)`; else n.style.top = `max(8px, calc(${s.y}% - 20px))`;
+  art.appendChild(n); openEl = n; x.focus();
+}
+pagesEl.addEventListener("click", e => {
+  if (openEl) { closeNote(); return; }
+  // in reading mode, tap the left or right edge of a page to turn it
+  if (!stage.classList.contains("reading") || e.target.closest(".spot")) return;
+  const r = pagesEl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  if (x < .3) go(cur - 1); else if (x > .7) go(cur + 1);
+});
+
+/* page-turn sound: a soft paper rustle made in the browser, no audio files */
+let soundOn = true, actx = null, interacted = false;
+try { soundOn = localStorage.getItem("ss-sound") !== "off"; } catch (e) {}
+function unlockAudio() {
+  interacted = true;
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+  } catch (e) { actx = null; }
+}
+addEventListener("pointerdown", unlockAudio, { capture: true });
+addEventListener("keydown", unlockAudio, { capture: true });
+function rustle() {
+  if (!soundOn || !interacted || !actx || actx.state !== "running") return;
+  const t0 = actx.currentTime, dur = .38, sr = actx.sampleRate, n = Math.floor(sr * dur);
+  const buf = actx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  let crackle = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    if (Math.random() < .004) crackle = 1;          // little paper crinkles
+    crackle *= .993;
+    const env = Math.sin(Math.PI * Math.min(1, t * 1.6)) * Math.pow(1 - t, 1.4);
+    d[i] = (Math.random() * 2 - 1) * env * (.55 + .45 * crackle);
+  }
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = .7;
+  bp.frequency.setValueAtTime(3200, t0); bp.frequency.exponentialRampToValueAtTime(900, t0 + dur);
+  const g = actx.createGain(); g.gain.value = .22;
+  src.connect(bp).connect(g).connect(actx.destination);
+  src.start(t0);
+}
+const soundBtn = document.getElementById("soundBtn");
+function paintSound() { soundBtn.setAttribute("aria-pressed", String(soundOn)); soundBtn.textContent = soundOn ? "Sound on" : "Sound off"; }
+paintSound();
+soundBtn.addEventListener("click", () => {
+  soundOn = !soundOn; paintSound();
+  try { localStorage.setItem("ss-sound", soundOn ? "on" : "off"); } catch (e) {}
+  if (soundOn) { unlockAudio(); setTimeout(rustle, 30); }
+});
+
+/* navigation */
+const pageEls = [...pagesEl.children];
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+const count = document.getElementById("count"), scrub = document.getElementById("scrub");
+const stage = document.getElementById("stage"), readCount = document.getElementById("readCount");
+scrub.max = total;
+let cur = 0;
+function label(i) { return i === 0 ? "Cover" : `Page ${BOOK[i].n} of 34`; }
+function go(i, smooth = true) {
+  i = Math.max(0, Math.min(total - 1, i));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  pagesEl.scrollTo({ left: i * pagesEl.clientWidth, behavior: smooth && !reduce ? "smooth" : "auto" });
+}
+function sync() {
+  const i = Math.max(0, Math.min(total - 1, Math.round(pagesEl.scrollLeft / pagesEl.clientWidth)));
+  if (i !== cur) {
+    rustle();
+    const el = pageEls[i]; el.classList.remove("arrive"); void el.offsetWidth; el.classList.add("arrive");
+  }
+  cur = i;
+  count.textContent = label(cur);
+  readCount.textContent = label(cur);
+  scrub.value = cur + 1;
+  prev.disabled = cur === 0; next.disabled = cur === total - 1;
+  closeNote();
+  try { localStorage.setItem("ss-page", String(cur)); } catch (e) {}
+}
+let raf;
+pagesEl.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
+prev.addEventListener("click", () => go(cur - 1));
+next.addEventListener("click", () => go(cur + 1));
+scrub.addEventListener("input", () => go(+scrub.value - 1, false));
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea") return;
+  if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+  else if (e.key === "Escape") { if (openEl) closeNote(); else if (stage.classList.contains("reading")) closeReader(); }
+});
+window.addEventListener("resize", () => go(cur, false));
+
+/* hidden details toggle */
+const spotsBtn = document.getElementById("spotsBtn");
+spotsBtn.addEventListener("click", () => {
+  const on = spotsBtn.getAttribute("aria-pressed") !== "true";
+  spotsBtn.setAttribute("aria-pressed", String(on));
+  pagesEl.classList.toggle("spots-off", !on); closeNote();
+});
+
+/* reading mode: fills the screen everywhere; also asks for real full screen where allowed */
+const fsBtn = document.getElementById("fsBtn"), closeRead = document.getElementById("closeRead");
+function openReader() {
+  stage.classList.add("reading");
+  document.documentElement.style.overflow = "hidden";
+  closeNote();
+  requestAnimationFrame(() => go(cur, false));
+  if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+  closeRead.focus();
+}
+function closeReader() {
+  stage.classList.remove("reading");
+  document.documentElement.style.overflow = "";
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  requestAnimationFrame(() => go(cur, false));
+  fsBtn.focus();
+}
+fsBtn.addEventListener("click", openReader);
+closeRead.addEventListener("click", closeReader);
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && stage.classList.contains("reading")) closeReader();
+  else requestAnimationFrame(() => go(cur, false));
+});
+
+/* restore last page this viewer was on */
+(function () {
+  let saved = 0;
+  try { saved = parseInt(localStorage.getItem("ss-page") || "0", 10) || 0; } catch (e) {}
+  sync();
+  if (saved > 0) requestAnimationFrame(() => go(saved, false));
+})();
+
+/* ---------- Memory wall (shared) ----------
+   One document per person at memories/<their id>: { name, entries: [{ id, text, ts }] } */
+const compose = document.getElementById("compose"), locked = document.getElementById("locked");
+const cardsEl = document.getElementById("cards"), emptyEl = document.getElementById("empty");
+const statusEl = document.getElementById("status"), postBtn = document.getElementById("postBtn");
+const nameIn = document.getElementById("memName"), textIn = document.getElementById("memText");
+
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+  if (!textIn.value.trim()) textIn.value = c.textContent.replace(/…$/, " ");
+  textIn.focus(); textIn.setSelectionRange(textIn.value.length, textIn.value.length);
+}));
+try { nameIn.value = localStorage.getItem("ss-name") || ""; textIn.value = localStorage.getItem("ss-draft") || ""; } catch (e) {}
+nameIn.addEventListener("input", () => { try { localStorage.setItem("ss-name", nameIn.value); } catch (e) {} });
+textIn.addEventListener("input", () => { try { localStorage.setItem("ss-draft", textIn.value); } catch (e) {} });
+
+const fmt = ts => { try { return new Date(ts).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }); } catch (e) { return ""; } };
+
+let docs = new Map(), myId = null, iAmOwner = false, db = null, myDoc = null;
+
+function render() {
+  const all = [];
+  docs.forEach((body, uid) => {
+    const list = Array.isArray(body && body.entries) ? body.entries : [];
+    list.forEach(en => { if (en && typeof en.text === "string") all.push({ uid, name: String(body.name || "Someone in the family"), ...en }); });
+  });
+  all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  cardsEl.textContent = "";
+  all.forEach(m => {
+    const c = document.createElement("article"); c.className = "card";
+    const p = document.createElement("p"); p.textContent = m.text;
+    const by = document.createElement("div"); by.className = "by"; by.textContent = m.name;
+    const when = document.createElement("div"); when.className = "when"; when.textContent = fmt(m.ts);
+    c.append(p, by, when);
+    if (db && (m.uid === myId || iAmOwner)) {
+      const d = document.createElement("button"); d.className = "del"; d.textContent = "Remove";
+      d.setAttribute("aria-label", "Remove this memory");
+      d.addEventListener("click", () => removeEntry(m.uid, m.id, d));
+      c.appendChild(d);
+    }
+    cardsEl.appendChild(c);
+  });
+  emptyEl.hidden = all.length > 0;
+}
+
+let writing = false;
+async function removeEntry(uid, id, btn) {
+  if (writing) return;
+  if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Tap again to remove"; return; }
+  writing = true;
+  const body = docs.get(uid) || {};
+  try {
+    await db.doc("memories/" + uid).set({ name: body.name || "", entries: (body.entries || []).filter(e => e.id !== id) });
+  } catch (e) { btn.textContent = "Couldn't remove"; }
+  writing = false;
+}
+
+compose.addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = textIn.value.trim(), name = nameIn.value.trim();
+  if (!name) { statusEl.textContent = "Add your name so Grammie knows who wrote it."; nameIn.focus(); return; }
+  if (!text) { statusEl.textContent = "Write a memory first."; textIn.focus(); return; }
+  if (writing) return;
+  writing = true; postBtn.disabled = true; statusEl.textContent = "Adding…";
+  const mine = docs.get(myId) || { entries: [] };
+  const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, ts: Date.now() };
+  try {
+    await myDoc.set({ name, entries: [...(mine.entries || []), entry] });
+    textIn.value = ""; try { localStorage.removeItem("ss-draft"); } catch (e) {}
+    statusEl.textContent = "Added. Thank you!";
+  } catch (err) {
+    statusEl.textContent = err && err.code === "invalid_argument"
+      ? "You can read the wall, but this link doesn't let you post. Ask Haley to add you as a contributor."
+      : err && err.code === "quota_exceeded" ? "The wall is full right now. Let Haley know." : "That didn't save. Check your connection and try again.";
+  }
+  writing = false; postBtn.disabled = false;
+});
+
+(async function initWall() {
+  if (!window.claude || !window.claude.use) {
+    locked.textContent = "The family memory wall lives on the private version of this book. ";
+    const a = document.createElement("a");
+    a.href = "https://claude.ai/artifact/4zdcz1Fr24Y7NPc14M4tud"; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "Open the memory wall"; a.style.color = "var(--berry)"; a.style.fontWeight = "800";
+    locked.append(a, document.createTextNode(" (ask Haley to share it with you if it doesn't open)."));
+    return;
+  }
+  const [dbNs, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+  if (!dbNs) { locked.textContent = "Sign in to claude.ai to read and add family memories."; return; }
+  db = dbNs;
+  myId = user ? await user.id() : null;
+  iAmOwner = user ? ((await user.isOwner()) ?? false) : false;
+  const canWrite = user ? await user.can("data.write") : null;
+  if (myId && canWrite !== false) {
+    myDoc = db.doc("memories/" + myId);
+    compose.hidden = false; locked.hidden = true;
+  } else {
+    locked.textContent = "You can read everyone's memories below. To add your own, ask Haley to share the book with you as a contributor.";
+  }
+  const timer = setTimeout(() => { if (!docs.size) { locked.hidden = false; locked.textContent = "The memory wall can't be reached yet. It will appear here once it loads."; } }, 10000);
+  db.collection("memories").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(timer); if (myDoc) locked.hidden = true; }
+    docs = new Map(snap.docs.map(d => [d.id, d.data()]));
+    render();
+  }, err => {
+    clearTimeout(timer); locked.hidden = false;
+    locked.textContent = "The memory wall isn't available in this view.";
+  });
+})();
+</script>
+</body>
+</html>
